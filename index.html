@@ -44,6 +44,57 @@ button{
    <footer >
   <p>© 2025 Made with 💕 by Sidharth Sharma</p>
 </footer>
+<script data-rakshak-site="5c32d514-1edf-47b2-a90d-657257c4c473">
+  (function () {
+    try {
+      var endpoint = "https://www.rakshakfirewall.com/api/ingest";
+      var siteId = "5c32d514-1edf-47b2-a90d-657257c4c473";
+      var browserKey = "67a09e26619f4debbeeb72a8278520222b689c7b5e0a476899c48a372179d0b7";
+      var marker = "__rkTracking_" + siteId;
+      if (window[marker]) return;
+      window[marker] = true;
+      var lastPath = "";
+      function sendVisit() {
+        try {
+          var current = location.pathname + location.search + location.hash;
+          if (!current || current === lastPath) return;
+          lastPath = current;
+          fetch(endpoint, {
+            method: "POST",
+            keepalive: true,
+            headers: {
+              "Content-Type": "application/json",
+              "x-site-key": browserKey
+            },
+            body: JSON.stringify({
+              site_id: siteId,
+              key: browserKey,
+              url: current.slice(0, 2000),
+              referrer: document.referrer
+            })
+          }).catch(function () {});
+        } catch (e) {}
+      }
+      sendVisit();
+      window.addEventListener("rakshak:navigate", sendVisit);
+      if (!window.__rakshakNavPatched) {
+        window.__rakshakNavPatched = true;
+        ["pushState", "replaceState"].forEach(function (fn) {
+          var orig = history[fn];
+          if (typeof orig === "function") {
+            history[fn] = function () {
+              var out = orig.apply(this, arguments);
+              setTimeout(function () { window.dispatchEvent(new Event("rakshak:navigate")); }, 0);
+              return out;
+            };
+          }
+        });
+        window.addEventListener("popstate", function () { window.dispatchEvent(new Event("rakshak:navigate")); });
+        window.addEventListener("hashchange", function () { window.dispatchEvent(new Event("rakshak:navigate")); });
+      }
+    } catch (e) {}
+  })();
+</script>
 </body>
 </html>
 
